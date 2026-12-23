@@ -1,0 +1,19 @@
+字段,数值,说明
+测试日期,2026-12-23,EP01 首次实测（虚拟机环境）
+宿主机CPU/内存,i7-11800H / 16G,11th Gen Intel Core i7-11800H @ 2.30GHz；Windows 10 家庭中文版
+虚拟化软件/版本,VMware Workstation 16.2.3,Pro 16.2.3 build-19376536
+OPNsense版本,26.7 (amd64),OPNsense-26.7-dvd-amd64.iso 安装
+OPNsense VM配置(vCPU/内存/磁盘),2 / 2G / 20G,原 8G 磁盘 ZFS 安装失败，扩容至 20G 后重装成功
+虚拟网卡类型,VMXNET3,OPNsense 双网卡均为 vmxnet3；关闭 checksum/TSO/LRO offload
+网卡数量,2（LAN+WAN）,vmx0=LAN，vmx1=WAN
+虚拟网络配置,VMnet3=192.168.10.0/24 (LAN); VMnet2=10.20.0.0/24 (WAN),VMnet3 宿主适配器 192.168.10.2；VMnet2 仅主机、无宿主适配器；两个网络均不开 DHCP
+安装耗时(分钟),约 5.6,20:35:41→20:41:15 共 5 分 34 秒（含等待隐藏 Set Password 窗口；纯安装约 4 分钟）
+空闲时宿主CPU占用(%),12.3,12 次 1 秒采样均值（三台 VM 运行、无压测）
+空闲时VM内存占用(MB),1912,OPNsense VM 进程工作集 1.91GB；三台 VM 合计 2555MB
+能否打开管理页(是/否),是,宿主机访问 https://192.168.10.1 正常（Web 登录账号 root，Web 密码为安装时设置的 root 密码）
+Ping WAN 侧服务端(是/否),是,OPNsense ping 10.20.0.2：3/3 通，平均 0.306 ms；Alpine-client ping 10.20.0.2：3/3 通（TTL 63，经 OPNsense 路由）
+安装中踩的坑,① 8GB 磁盘 ZFS 报 gpart: autofill: No space left on device（安装器要 8GB swap）→ 扩到 20GB 重装成功；② 内存 2048MB 触发建议 3000MB 警告，Proceed anyway 可装；③ Web 登录账号是 root 不是 admin；④ 安装进度 90% 卡住，是按回车唤出隐藏的 Set Password 窗口；⑤ 装完默认 LAN=192.168.1.1、WAN=DHCP，需控制台改；⑥ WAN 默认勾选 Block private networks，需在 WAN 接口页取消,每条均有 VNC/截图记录，见 E:\IPS\lab\shots
+NAT吞吐中位数(Gbps),0.603,iperf3 -c 10.20.0.2 -P 8 -t 30，3 轮接收：0.603/0.609/0.603（发送中位数 0.605）；虚拟机内相对数据，不代表物理硬件线速
+压测时宿主机CPU峰值(%),39.1,三轮峰值 36.6/36.0/39.1，轮内均值约 29–30（8 线程 i7-11800H）
+压测时OPNsense CPU(%),平均约 48–50，瞬时峰值 81,vmstat 1 秒采样（占 2 vCPU 总容量）：sys≈48–50%，us≈0–1%，空闲约 50%；vmware-vmx 进程约 1.2 核
+TCP重传次数(每轮),1106 / 1086 / 1233,8 流 30 秒，iperf3 sum_sent.retransmits
