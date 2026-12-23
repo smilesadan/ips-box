@@ -8,7 +8,7 @@
 
 | 集 | 主题 | 结果 | 视频 |
 | --- | --- | --- | --- |
-| EP01 | 虚拟机装 OPNsense，搭三机拓扑，跑第一组 NAT 基线 | 安装 5 分 34 秒；NAT 中位 0.603 Gbps | B站（链接见简介） |
+| EP01 | 虚拟机装 OPNsense，搭三机拓扑，跑第一组 NAT 基线 | 安装 5 分 34 秒；NAT 中位 0.603 Gbps | [B站](https://www.bilibili.com/video/BV1hYUXz3E2S/) ｜ [知乎图文](https://zhuanlan.zhihu.com/p/2119198423610139603) |
 | EP02 | 装完必改的 10 个设置（接口分配/时区/offload/插件/规则/备份） | 进行中 | — |
 
 ## 实验环境
@@ -25,9 +25,11 @@
 ## 目录
 
 ```
-configs/     OPNsense 必改设置、接口与防火墙配置说明
-benchmarks/  测试方法、bench_nat.sh、原始数据
-episodes/    每集的实测记录表
+configs/opnsense-checklist.md   OPNsense 装完必改的 10 项（EP02 用）
+benchmarks/method.md            测试方法与口径（怎么测、口径怎么定）
+benchmarks/bench_nat.sh         一键跑 3 轮 iperf3，取中位数并写 CSV
+benchmarks/bench-ep01.csv       EP01 汇总数据（一行一集）
+episodes/EP01-bench.csv         EP01 逐项实测记录（安装耗时/CPU/内存/重传等）
 ```
 
 ## EP01 实测结果（3 轮，iperf3 -P 8 -t 30）
