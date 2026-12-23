@@ -26,6 +26,7 @@
 
 ```
 configs/opnsense-checklist.md   OPNsense 装完必改的 10 项（EP02 用；EP01 已验 3 项）
+hardware/selection-1500.md      1500 元档软路由选型表（只讲参数与方法，未实测）
 benchmarks/method.md            测试方法与口径（怎么测、口径怎么定）
 benchmarks/bench_nat.sh         一键跑 3 轮 iperf3，取中位数并写 CSV
 benchmarks/bench-ep01.csv       EP01 汇总数据（一行一集）
