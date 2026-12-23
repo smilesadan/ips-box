@@ -17,11 +17,11 @@ OUT=""
 STREAMS=8
 DURATION=60
 ROUNDS=3
-PAUSE=30
+PAUSE=10
 
 usage() {
   echo "用法: $0 -c <服务端IP> [-l <标签>] [-P 流数] [-t 秒] [-r 轮数] [-o 输出CSV]"
-  echo "示例: $0 -c 10.20.0.2 -l N305-base -o ../benchmarks/实测数据总表.csv"
+  echo "示例: $0 -c 10.20.0.2 -l VM-VMXNET3-base -t 30 -o ../benchmarks/实测数据总表.csv"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -38,7 +38,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ -z "$SERVER" ]] && { usage; exit 1; }
-command -v iperf3 >/dev/null || { echo "缺少 iperf3，请先安装: sudo apt install iperf3"; exit 1; }
+command -v iperf3 >/dev/null || { echo "缺少 iperf3，请先安装：Alpine 用 apk add iperf3，Debian/Ubuntu 用 apt install iperf3"; exit 1; }
 command -v python3 >/dev/null || { echo "缺少 python3"; exit 1; }
 
 if [[ -z "$OUT" ]]; then
@@ -65,9 +65,10 @@ print("%.3f,%.3f,%s" % (sb, rb, rt))
 }
 
 echo "==> 目标 $SERVER | 标签 $LABEL | ${STREAMS} 流 | ${DURATION}s × ${ROUNDS} 轮"
-echo "==> 提醒：测试期间在 OPNsense 上记录 CPU 峰值和功耗计读数"
+echo "==> 提醒：测试期间在 OPNsense 上记录 CPU 峰值与内存占用（虚拟机没有功耗计）"
 
 declare -a RESULTS=()
+declare -a RESULTS_R=()
 for i in $(seq 1 "$ROUNDS"); do
   echo "--- 第 $i 轮 ---"
   JSON="$(iperf3 -c "$SERVER" -P "$STREAMS" -t "$DURATION" -J --connect-timeout 5000)"
@@ -78,11 +79,16 @@ for i in $(seq 1 "$ROUNDS"); do
   TS="$(date '+%Y-%m-%d %H:%M:%S')"
   echo "$TS,$LABEL,$i,$SERVER,$STREAMS,$DURATION,$SENT,$RECV,$RETR," >> "$OUT"
   RESULTS+=("$SENT")
+  RESULTS_R+=("$RECV")
   echo "第 $i 轮: 发送 ${SENT} Gbps / 接收 ${RECV} Gbps / 重传 ${RETR}"
   if [[ "$i" -lt "$ROUNDS" ]]; then sleep "$PAUSE"; fi
 done
 
-MEDIAN="$(printf '%s\n' "${RESULTS[@]}" | sort -n | awk '{a[NR]=$1} END{ if(NR%2==1) printf "%.3f", a[(NR+1)/2]; else printf "%.3f", (a[NR/2]+a[NR/2+1])/2 }')"
-echo "==> 中位数: ${MEDIAN} Gbps"
+median() {
+  printf '%s\n' "$@" | sort -n | awk '{a[NR]=$1} END{ if(NR%2==1) printf "%.3f", a[(NR+1)/2]; else printf "%.3f", (a[NR/2]+a[NR/2+1])/2 }'
+}
+MEDIAN_SENT="$(median "${RESULTS[@]}")"
+MEDIAN_RECV="$(median "${RESULTS_R[@]}")"
+echo "==> 中位数：发送 ${MEDIAN_SENT} Gbps / 接收 ${MEDIAN_RECV} Gbps（汇总进总表时注明口径）"
 echo "==> 已写入: $OUT"
-echo "==> 原始记录已写入 bench_log.csv；请把中位数、CPU 等汇总进 实测数据总表.csv"
+echo "==> 请把中位数与 CPU/内存占用汇总进 benchmarks/实测数据总表.csv"
