@@ -16,7 +16,7 @@
 | 6 | 关闭硬件 offload | Interfaces → Settings | 勾选 Disable hardware checksum offload / TSO / LRO | 后面做内联 IPS 时减少变数，贴近真实链路 | ⏳ EP02 |
 | 7 | 防火墙规则 | Firewall → Rules | 确认 Anti-Lockout 只在 LAN；WAN 不放任何管理入站 | 最小暴露面 | ⏳ EP02 |
 | 8 | 装插件 | System → Firmware → Plugins | `os-suricata`、`os-adguardhome`；WireGuard 在 VPN → WireGuard 里 | 后面每集一个功能 | ⏳ EP02 |
-| 9 | DNS 指向盒子 | Services → DHCPv4 → LAN（或客户端静态配置） | 测 DNS 过滤时把客户端 DNS 指向 `192.168.10.1`；AdGuard Home 占用 53 后，Unbound 改 5353 或停用 | 避免 53 端口冲突 | ⏳ EP02 |
+| 9 | DNS 指向盒子 | Services → Dnsmasq DNS/DHCP（26.1 起全新安装的默认 DHCP；要用 Kea 则是 Services → Kea DHCP → Kea DHCPv4；ISC DHCP 已降为 `os-isc-dhcp` 插件），或客户端静态配置 | 测 DNS 过滤时把客户端 DNS 指向 `192.168.10.1`；AdGuard Home 占用 53 后，Unbound 改 5353 或停用 | 避免 53 端口冲突 | ⏳ EP02（路径待 26.7 界面核对） |
 | 10 | 备份 + 快照 | System → Configuration → Backups + VMware 快照 | 导出一份 XML；每改完一步打一个 VMware 快照 | 改坏了 3 分钟回滚，零成本 | ⏳ EP02 |
 
 > 目前 10 项里 3 项（第 3/4/5 项）是 EP01 里真实做过并跑通的，其余 7 项属 EP02 计划，验证后会逐条回填。操作路径按实际界面写清，EP02 会配录屏。
