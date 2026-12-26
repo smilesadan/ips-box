@@ -9,7 +9,7 @@
 | 集 | 主题 | 结果 | 视频 |
 | --- | --- | --- | --- |
 | EP01 | 虚拟机装 OPNsense，搭三机拓扑，跑第一组 NAT 基线 | 安装 5 分 34 秒；NAT 中位 0.603 Gbps | [B站](https://www.bilibili.com/video/BV1hYUXz3E2S/) ｜ [知乎图文](https://zhuanlan.zhihu.com/p/2119198423610139603) |
-| EP02 | 装完必改的 10 个设置（接口分配/时区/offload/插件/规则/备份） | 进行中 | — |
+| EP02 | 装完必改的七项（管理入口/时区 NTP/硬件卸载/防锁死/地址与 DNS/备份快照/入侵检测） | 七项逐条走通；纠正 EP01「去插件页装 os-suricata」的错——26.7 已把 Suricata 进核心 | [B站](https://www.bilibili.com/video/BV12TS7zNETU/) ｜ 知乎图文（待补） |
 
 ## 实验环境
 
